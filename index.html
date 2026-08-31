@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arnav Kamineni</title>
+<meta name="description" content="Personal site for Arnav Kamineni — research, experience, projects, and contact links.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17181b;
+    --bg-raised:#1d1e22;
+    --text:#eae6db;
+    --meta:#8d897d;
+    --rule:#2c2d31;
+    --accent:#c9a227;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Newsreader", Georgia, "Iowan Old Style", serif;
+    font-size:18px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{
+    color:var(--text);
+    text-decoration-color:var(--rule);
+    text-underline-offset:3px;
+    transition:color .15s ease, text-decoration-color .15s ease;
+  }
+  a:hover, a:focus-visible{
+    color:var(--accent);
+    text-decoration-color:var(--accent);
+  }
+  a:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:5rem 1.5rem 4rem;
+  }
+
+  /* ---- entrance: one orchestrated moment on load ---- */
+  @keyframes riseIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes growDown{
+    from{ transform:scaleY(0); }
+    to{ transform:scaleY(1); }
+  }
+  header, .bio, section, footer{
+    animation:riseIn .6s ease-out both;
+  }
+  header{ animation-delay:0s; }
+  .bio{ animation-delay:.08s; }
+  #experience{ animation-delay:.14s; }
+  #projects{ animation-delay:.2s; }
+  #leadership{ animation-delay:.26s; }
+  footer{ animation-delay:.32s; }
+
+  @media (prefers-reduced-motion: reduce){
+    header, .bio, section, footer{ animation:none; }
+    .timeline::before{ animation:none !important; transform:scaleY(1) !important; }
+  }
+
+  header h1{
+    font-size:2.15rem;
+    font-weight:600;
+    letter-spacing:.01em;
+    margin:0 0 .6rem;
+  }
+  .rule-accent{
+    width:2.75rem;
+    height:2px;
+    background:var(--accent);
+    border:0;
+    margin:0 0 1rem;
+  }
+  .meta-line{
+    color:var(--meta);
+    font-size:.95rem;
+    font-style:italic;
+    margin:0 0 2.1rem;
+  }
+  .meta-line a{ color:var(--meta); }
+  .meta-line a:hover{ color:var(--accent); }
+
+  .bio{
+    margin:0 0 2.6rem;
+    max-width:34rem;
+  }
+  .bio p{ margin:0 0 1rem; }
+  .bio p:last-child{ margin-bottom:0; }
+
+  section{
+    padding-top:2.4rem;
+    border-top:1px solid var(--rule);
+    margin-bottom:2.4rem;
+  }
+  section:last-of-type{ margin-bottom:0; }
+
+  h2{
+    font-variant:small-caps;
+    letter-spacing:.03em;
+    font-weight:600;
+    font-size:1.15rem;
+    margin:0 0 1.6rem;
+    color:var(--text);
+  }
+
+  /* ---- timeline (used where content is genuinely chronological) ---- */
+  .timeline{ position:relative; }
+  .timeline::before{
+    content:'';
+    position:absolute;
+    left:0;
+    top:.5em;
+    bottom:.5em;
+    width:1px;
+    background:var(--rule);
+    transform-origin:top;
+    animation:growDown .8s ease-out both;
+    animation-delay:.3s;
+  }
+  .timeline .entry{
+    position:relative;
+    padding-left:1.6rem;
+  }
+  .timeline .entry::before{
+    content:'';
+    position:absolute;
+    left:-4px;
+    top:.5em;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1.5px solid var(--meta);
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .timeline .entry:hover::before{
+    border-color:var(--accent);
+    background:var(--accent);
+  }
+
+  .entry{ margin-bottom:1.7rem; }
+  .entry:last-child{ margin-bottom:0; }
+
+  .entry-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  .entry-title{ font-weight:600; }
+  .entry-date{
+    color:var(--meta);
+    font-size:.9rem;
+    font-style:italic;
+    white-space:nowrap;
+  }
+  .entry-sub{
+    color:var(--meta);
+    font-size:.95rem;
+    margin:.15rem 0 .5rem;
+  }
+  .entry-sub a{ color:var(--meta); }
+  .entry-sub a:hover{ color:var(--accent); }
+  .entry p{ margin:0; }
+  .entry p + p{ margin-top:.5rem; }
+
+  /* ---- project card: distinct treatment since it isn't part of the timeline narrative ---- */
+  .project-card{
+    border-left:2px solid var(--accent);
+    padding:.1rem 0 .1rem 1.4rem;
+    background:var(--bg-raised);
+    padding:1.1rem 1.3rem 1.1rem 1.4rem;
+    border-radius:0 3px 3px 0;
+  }
+
+  footer{
+    padding-top:2.4rem;
+    border-top:1px solid var(--rule);
+    color:var(--meta);
+    font-size:.95rem;
+  }
+  footer .interests{
+    font-style:italic;
+    margin:0 0 .9rem;
+  }
+  footer .links a{ margin-right:1rem; }
+  footer .updated{
+    margin-top:2rem;
+    font-size:.85rem;
+  }
+
+  @media (max-width:520px){
+    body{ font-size:17px; }
+    .wrap{ padding:3rem 1.25rem 3rem; }
+    header h1{ font-size:1.85rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Arnav Kamineni</h1>
+    <hr class="rule-accent">
+    <p class="meta-line">berkeley, california &middot; <a href="mailto:arnav.kamineni@berkeley.edu">arnav.kamineni@berkeley.edu</a></p>
+  </header>
+
+  <div class="bio">
+    <p>hi! my name is arnav and i'm an incoming freshman studying electrical engineering &amp; computer science at uc berkeley, coming from glastonbury, connecticut.</p>
+    <p>my interests are in computational genomics, algorithms, and building things that combine both &mdash; most recently a nanopore-sequencing model and an AI that plays gomoku a little too well.</p>
+    <p>feel free to reach out!</p>
+  </div>
+
+  <section id="experience">
+    <h2>experience</h2>
+    <div class="timeline">
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Independent Researcher</span>
+          <span class="entry-date">Aug 2023 &ndash; present</span>
+        </div>
+        <div class="entry-sub">UConn CSE Dept (Dr. Derek Aguiar) &middot; python</div>
+        <p>trained predictive models on Oxford Nanopore sequencing data to identify non-B DNA structures, and built computational tools now used in ongoing lab research.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Research Scholar, Bacterial Genomics</span>
+          <span class="entry-date">Jun &ndash; Jul 2025</span>
+        </div>
+        <div class="entry-sub">Summer Science Program &middot; forest grove, or</div>
+        <p>induced and tracked bacterial antibiotic resistance evolution, computationally identified novel resistance genes, and co-authored findings presented via paper and poster.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Software Engineering Intern</span>
+          <span class="entry-date">Jun &ndash; Aug 2024</span>
+        </div>
+        <div class="entry-sub">Med/Surgical Information Services &middot; python &amp; sql</div>
+        <p>built automated matching algorithms on sql-extracted historical datasets to accurately pair and forecast monthly surgical equipment records.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>projects</h2>
+
+    <div class="project-card">
+      <div class="entry-head">
+        <span class="entry-title">Gomoku AI</span>
+        <span class="entry-date">May 2025</span>
+      </div>
+      <div class="entry-sub">java &middot; java 2d graphics</div>
+      <p>a difficulty-scaled gomoku opponent powered by minimax with alpha-beta pruning and adjustable search depth, with an interactive board rendering real-time stone placement and win detection.</p>
+    </div>
+  </section>
+
+  <section id="leadership">
+    <h2>leadership</h2>
+    <div class="timeline">
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">President, Math Team</span>
+          <span class="entry-date">2022 &ndash; 2026</span>
+        </div>
+        <div class="entry-sub">Glastonbury High School</div>
+        <p>led the team to its first NEAML placement in five years.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Vice President, Coding Club &amp; CyberPatriot</span>
+          <span class="entry-date">2022 &ndash; 2026</span>
+        </div>
+        <div class="entry-sub">Glastonbury High School</div>
+        <p>qualified for CyberPatriot national semifinals with platinum rank all four years; won silver at the Calico Coding Competition (2025) and first place in the advanced division at Lockheed Martin CodeQuest (2024).</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Tutor &amp; Brand Ambassador</span>
+          <span class="entry-date">2022 &ndash; present</span>
+        </div>
+        <div class="entry-sub">North South Foundation &middot; hartford, ct</div>
+        <p>designed a math and programming curriculum for 300+ students and personally taught 75+ k&ndash;8 learners; led outreach that doubled the hartford chapter's enrollment and volunteer base.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p class="interests">chess &middot; climbing &middot; lifting &middot; f1</p>
+    <p class="links">
+      <a href="mailto:arnav.kamineni@berkeley.edu">email</a>
+      <a href="https://linkedin.com/in/arnavkamineni/">linkedin</a>
+      <a href="https://github.com/arnavkamineni">github</a>
+    </p>
+    <p class="updated">updated august 2026</p>
+  </footer>
+
+</div>
+</body>
+</html>
