@@ -154,6 +154,9 @@
   .pz-status.ok{ color:var(--accent); }
   .pz-status.no{ color:#b5473a; }
   .pz-btns{ display:flex; gap:1.2rem; font-size:.95rem; }
+  .pz-count{ font-family:var(--mono); font-size:.72rem; color:var(--meta); margin-top:.9rem; }
+  .pzb .s.hint{ box-shadow:inset 0 0 0 3px #d6a54a; }
+  .pz-status{ font-size:1.12rem !important; line-height:1.45; }
   .pz-btns button{ background:none; border:0; padding:0; font:inherit; color:var(--meta); cursor:pointer; text-decoration:underline; text-decoration-color:var(--rule); text-underline-offset:4px; }
   .pz-btns button:hover{ color:var(--accent); text-decoration-color:var(--accent); }
 
@@ -235,7 +238,7 @@
     <h2 class="script write">Opening.</h2>
     <p class="rv">I'm a first-year at Berkeley studying EECS, broadly interested in world models, robot learning, and how quickly a model has to think before it can act.</p>
     <p class="rv">Currently a researcher at Berkeley, stress-testing latent world models under noise and hidden disturbances. Before that, I was an ML engineer @ <a href="#path">Noetic</a> (YC S26), and spent three years in <a href="#path">Dr. Derek Aguiar's lab</a> at UConn teaching autoencoders to read nanopore signal. On the side, I'm building <a href="#building">Kinetic</a>.</p>
-    <p class="rv">Recreationally, I enjoy chess, climbing, lifting, F1 race weekends, and <a class="dotted" href="#puzzle">a clean mate-in-one</a>. <a href="mailto:arnav.kamineni@berkeley.edu">Email</a> me a position you're stuck on or a problem worth solving; I'm always open to a fair trade.</p>
+    <p class="rv">Recreationally, I enjoy chess, climbing, lifting, F1 race weekends, and <a class="dotted" href="#puzzle">a good sacrifice</a>. <a href="mailto:arnav.kamineni@berkeley.edu">Email</a> me a position you're stuck on or a problem worth solving; I'm always open to a fair trade.</p>
   </div>
 </section>
 
@@ -311,10 +314,11 @@
     <div class="pz rv">
       <div class="pzb" id="pzb" aria-label="Chess puzzle board"></div>
       <div class="pzt">
-        <p>A new mate-in-one every day, for the road. Click a white piece to see where it can go, then make your move.</p>
+        <p>A famous finish every day, from games people have studied for well over a century. Every one involves a sacrifice. You play White, and the other side answers on its own.</p>
         <div class="pz-name" id="pzName"></div>
         <div class="pz-status" id="pzStatus" aria-live="polite">White to play.</div>
-        <div class="pz-btns"><button id="pzReset">Reset</button><button id="pzNext">Another puzzle →</button></div>
+        <div class="pz-btns"><button id="pzHint">Hint</button><button id="pzReset">Reset</button><button id="pzNext">Another classic →</button></div>
+        <div class="pz-count" id="pzCount"></div>
       </div>
     </div>
   </div>
@@ -458,11 +462,11 @@
     })(performance.now());
   })();
 
-  /* ---------- puzzle: daily mate-in-one (positions checked with python-chess) ---------- */
-  const PUZZLES = [{"name":"Back-rank weakness","fen":"6k1/5ppp/8/8/8/8/5PPP/3R2K1","legal":{"g1":["h1","f1"],"d1":["d8","d7","d6","d5","d4","d3","d2","f1","e1","c1","b1","a1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"]},"mates":["d1d8"],"san":["Rd8#"]},{"name":"Smothered","fen":"6rk/6pp/8/6N1/8/8/8/6K1","legal":{"g5":["h7","f7","e6","e4","h3","f3"],"g1":["h2","g2","f2","h1","f1"]},"mates":["g5f7"],"san":["Nf7#"]},{"name":"Arabian mate","fen":"7k/7p/5N2/8/8/8/8/6RK","legal":{"f6":["g8","e8","h7","d7","h5","d5","g4","e4"],"h1":["h2","g2"],"g1":["g8","g7","g6","g5","g4","g3","g2","f1","e1","d1","c1","b1","a1"]},"mates":["g1g8"],"san":["Rg8#"]},{"name":"The oldest trap","fen":"r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR","legal":{"c4":["f7","e6","a6","d5","b5","d3","b3","e2","f1"],"f3":["f7","f6","h5","f5","g4","f4","h3","g3","e3","d3","c3","b3","a3","e2","d1"],"g1":["h3","e2"],"e1":["e2","f1","d1"],"b1":["c3","a3"],"h2":["h3","h4"],"g2":["g3","g4"],"d2":["d3","d4"],"c2":["c3"],"b2":["b3","b4"],"a2":["a3","a4"]},"mates":["f3f7"],"san":["Qxf7#"]},{"name":"Queen and king","fen":"7k/8/6K1/8/8/8/8/1Q6","legal":{"g6":["f7","h6","f6","h5","g5","f5"],"b1":["b8","b7","b6","f5","b5","e4","b4","d3","b3","c2","b2","a2","h1","g1","f1","e1","d1","c1","a1"]},"mates":["b1b8"],"san":["Qb8#"]}];
+  /* ---------- puzzle: famous sacrificial finishes (every line replayed and checked with python-chess) ---------- */
+  const CLASSICS = [{"name":"L\u00e9gal's Mate","who":"L\u00e9gal vs. Saint Brie \u00b7 Paris, 1750","goal":"White to play and mate in 3","done":"White gave up the queen on the first move and still mated in three.","steps":[{"fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5","legal":{"c4":["f7","e6","a6","d5","b5","d3","b3","e2","f1"],"f3":["g5","e5","h4","d4","g1"],"c3":["d5","b5","a4","e2","b1"],"h1":["g1","f1"],"e1":["e2","f1","g1"],"d1":["e2"],"a1":["b1"],"h2":["h3","h4"],"g2":["g3"],"d2":["d3","d4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["f3e5"],"san":{"f3e5":"Nxe5"},"reply":{"uci":"g4d1","san":"Bxd1"}},{"fen":"rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6","legal":{"e5":["f7","d7","g6","c6","g4","f3","d3"],"c4":["f7","e6","a6","d5","b5","d3","b3","e2","f1"],"c3":["d5","b5","a4","e2","d1","b1"],"h1":["g1","f1"],"e1":["f1","d1","g1"],"a1":["b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"d2":["d3","d4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["c4f7"],"san":{"c4f7":"Bxf7+"},"reply":{"uci":"e8e7","san":"Ke7"}},{"fen":"rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 1 7","legal":{"f7":["g8","e8","g6","e6","d5","c4","b3"],"e5":["d7","g6","c6","g4","c4","f3","d3"],"c3":["d5","b5","a4","e2","d1","b1"],"h1":["g1","f1"],"e1":["f1","d1","g1"],"a1":["b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"d2":["d3","d4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["c3d5"],"san":{"c3d5":"Nd5#"}}]},{"name":"R\u00e9ti vs. Tartakower","who":"Vienna, 1910","goal":"White to play and mate in 3","done":"A queen sacrifice, a double check, and a bishop mate on the square the queen died on.","steps":[{"fen":"rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9","legal":{"d3":["d8","d7","d6","a6","d5","b5","e4","d4","c4","h3","g3","f3","e3","c3","b3","a3","e2"],"d2":["h6","g5","a5","f4","b4","e3","c3","e1"],"g1":["h3","f3","e2"],"f1":["e2"],"d1":["e1"],"c1":["b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["d3d8"],"san":{"d3d8":"Qd8+"},"reply":{"uci":"e8d8","san":"Kxd8"}},{"fen":"rnbk1b1r/pp3ppp/2p5/4q3/4n3/8/PPPB1PPP/2KR1BNR w - - 0 10","legal":{"d2":["h6","g5","a5","f4","b4","e3","c3","e1"],"g1":["h3","f3","e2"],"f1":["a6","b5","c4","d3","e2"],"d1":["e1"],"c1":["b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["d2g5"],"san":{"d2g5":"Bg5+"},"reply":{"uci":"d8c7","san":"Kc7"}},{"fen":"rnb2b1r/ppk2ppp/2p5/4q1B1/4n3/8/PPP2PPP/2KR1BNR w - - 2 11","legal":{"g5":["d8","e7","h6","f6","h4","f4","e3","d2"],"g1":["h3","f3","e2"],"f1":["a6","b5","c4","d3","e2"],"d1":["d8","d7","d6","d5","d4","d3","d2","e1"],"c1":["b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["g5d8"],"san":{"g5d8":"Bd8#"}}]},{"name":"The Opera Game","who":"Morphy vs. Duke Karl & Count Isouard \u00b7 Paris, 1858","goal":"White to play and mate in 2","done":"Morphy played this at the opera, during the performance.","steps":[{"fen":"4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16","legal":{"g5":["d8","e7","h6","f6","h4","f4","e3","d2"],"b3":["b8","b7","e6","b6","d5","b5","c4","b4","a4","h3","g3","f3","e3","d3","c3","a3"],"d1":["d7","d6","d5","d4","d3","d2","h1","g1","f1","e1"],"c1":["d2","b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"a2":["a3","a4"]},"ans":["b3b8"],"san":{"b3b8":"Qb8+"},"reply":{"uci":"d7b8","san":"Nxb8"}},{"fen":"1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k - 0 17","legal":{"g5":["d8","e7","h6","f6","h4","f4","e3","d2"],"d1":["d8","d7","d6","d5","d4","d3","d2","h1","g1","f1","e1"],"c1":["d2","b1"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["d1d8"],"san":{"d1d8":"Rd8#"}}]},{"name":"The Immortal Game","who":"Anderssen vs. Kieseritzky \u00b7 London, 1851","goal":"White to play and mate in 3","done":"Anderssen was down both rooks, a bishop, and then his queen. Three minor pieces did the rest.","steps":[{"fen":"r1b1k1nr/p2p1ppp/n2B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 w kq - 2 21","legal":{"d6":["f8","b8","e7","c7","c5","b4","a3"],"f5":["g7","e7","h6","h4","d4","g3","e3"],"d5":["e7","c7","f6","b6","f4","b4","e3","c3"],"f3":["f4","e4","h3","g3","e3","g2","f2","h1","f1"],"e2":["d2"],"h5":["h6"],"e5":["e6"],"g4":["g5"],"d3":["d4"],"c2":["c3","c4"],"a2":["a3","a4"]},"ans":["f5g7"],"san":{"f5g7":"Nxg7+"},"reply":{"uci":"e8d8","san":"Kd8"}},{"fen":"r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22","legal":{"g7":["e8","e6","f5"],"d6":["f8","b8","e7","c7","c5","b4","a3"],"d5":["e7","c7","f6","b6","f4","b4","e3","c3"],"f3":["f7","f6","f5","f4","e4","h3","g3","e3","g2","f2","h1","f1"],"e2":["d2"],"h5":["h6"],"e5":["e6"],"g4":["g5"],"d3":["d4"],"c2":["c3","c4"],"a2":["a3","a4"]},"ans":["f3f6"],"san":{"f3f6":"Qf6+"},"reply":{"uci":"g8f6","san":"Nxf6"}},{"fen":"r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23","legal":{"g7":["e8","e6","f5"],"d6":["f8","b8","e7","c7","c5","b4","a3"],"d5":["e7","c7","f6","b6","f4","b4","e3","c3"],"e2":["f3","d2"],"e5":["f6","e6"],"h5":["h6"],"g4":["g5"],"d3":["d4"],"c2":["c3","c4"],"a2":["a3","a4"]},"ans":["d6e7"],"san":{"d6e7":"Be7#"}}]},{"name":"The Evergreen Game","who":"Anderssen vs. Dufresne \u00b7 Berlin, 1852","goal":"White to play and mate in 5","done":"A rook, then the queen, then a double check. One of the most beautiful finishes ever played.","steps":[{"fen":"1r2k1r1/pbppnp1p/1bn2P2/8/Q7/B1PB1q2/P4PPP/3RR1K1 w - - 0 20","legal":{"a4":["a7","c6","a6","b5","a5","h4","g4","f4","e4","d4","c4","b4","b3","c2"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","c2","f1","b1"],"a3":["e7","d6","c5","b4","b2","c1"],"g1":["h1","f1"],"e1":["e7","e6","e5","e4","e3","e2","f1"],"d1":["d2","c1","b1","a1"],"f6":["e7"],"c3":["c4"],"h2":["h3","h4"],"g2":["g3","g4"]},"ans":["e1e7"],"san":{"e1e7":"Rxe7+"},"reply":{"uci":"c6e7","san":"Nxe7"}},{"fen":"1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21","legal":{"a4":["d7","a7","c6","a6","b5","a5","h4","g4","f4","e4","d4","c4","b4","b3","c2"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","c2","f1","b1"],"a3":["e7","d6","c5","b4","b2","c1"],"g1":["h1","f1"],"d1":["d2","f1","e1","c1","b1","a1"],"f6":["e7"],"c3":["c4"],"h2":["h3","h4"],"g2":["g3","g4"]},"ans":["a4d7"],"san":{"a4d7":"Qxd7+"},"reply":{"uci":"e8d7","san":"Kxd7"}},{"fen":"1r4r1/pbpknp1p/1b3P2/8/8/B1PB1q2/P4PPP/3R2K1 w - - 0 22","legal":{"d3":["h7","g6","a6","f5","b5","e4","c4","e2","c2","f1","b1"],"a3":["e7","d6","c5","b4","b2","c1"],"g1":["h1","f1"],"d1":["d2","f1","e1","c1","b1","a1"],"f6":["e7"],"c3":["c4"],"h2":["h3","h4"],"g2":["g3","g4"]},"ans":["d3f5"],"san":{"d3f5":"Bf5+"},"reply":{"uci":"d7e8","san":"Ke8"}},{"fen":"1r2k1r1/pbp1np1p/1b3P2/5B2/8/B1P2q2/P4PPP/3R2K1 w - - 2 23","legal":{"f5":["c8","h7","d7","g6","e6","g4","e4","h3","d3","c2","b1"],"a3":["e7","d6","c5","b4","b2","c1"],"g1":["h1","f1"],"d1":["d8","d7","d6","d5","d4","d3","d2","f1","e1","c1","b1","a1"],"f6":["e7"],"c3":["c4"],"h2":["h3","h4"],"g2":["g3","g4"]},"ans":["f5d7"],"san":{"f5d7":"Bd7+"},"reply":{"uci":"e8f8","san":"Kf8"}},{"fen":"1r3kr1/pbpBnp1p/1b3P2/8/8/B1P2q2/P4PPP/3R2K1 w - - 4 24","legal":{"d7":["e8","c8","e6","c6","f5","b5","g4","a4","h3"],"a3":["e7","d6","c5","b4","b2","c1"],"g1":["h1","f1"],"d1":["d6","d5","d4","d3","d2","f1","e1","c1","b1","a1"],"f6":["e7"],"c3":["c4"],"h2":["h3","h4"],"g2":["g3","g4"]},"ans":["a3e7"],"san":{"a3e7":"Bxe7#"}}]},{"name":"Edward Lasker vs. Thomas","who":"London, 1912","goal":"White to play and mate in 8","done":"The queen sacrifice drags Black's king from h8 all the way to g1. In the game, Lasker mated with Kd2; castling works too.","steps":[{"fen":"rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11","legal":{"h5":["e8","h7","f7","h6","g6","g5","f5","h4","g4","h3","f3","e2","d1"],"e5":["f7","d7","g6","c6","g4","c4","f3"],"e4":["f6","d6","g5","c5","g3","c3","d2"],"d3":["a6","b5","c4","e2","f1"],"h1":["g1","f1"],"e1":["e2","d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"d4":["d5"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["h5h7"],"san":{"h5h7":"Qxh7+"},"reply":{"uci":"g8h7","san":"Kxh7"}},{"fen":"rn3r2/pbppq1pk/1p2pb2/4N3/3PN3/3B4/PPP2PPP/R3K2R w KQ - 0 12","legal":{"e5":["f7","d7","g6","c6","g4","c4","f3"],"e4":["f6","d6","g5","c5","g3","c3","d2"],"d3":["a6","b5","c4","e2","f1"],"h1":["g1","f1"],"e1":["e2","d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"d4":["d5"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["e4f6"],"san":{"e4f6":"Nxf6+"},"reply":{"uci":"h7h6","san":"Kh6"}},{"fen":"rn3r2/pbppq1p1/1p2pN1k/4N3/3P4/3B4/PPP2PPP/R3K2R w KQ - 1 13","legal":{"f6":["g8","e8","h7","d7","h5","d5","g4","e4"],"e5":["f7","d7","g6","c6","g4","c4","f3"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","f1"],"h1":["g1","f1"],"e1":["e2","d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"d4":["d5"],"h2":["h3","h4"],"g2":["g3","g4"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["e5g4"],"san":{"e5g4":"Neg4+"},"reply":{"uci":"h6g5","san":"Kg5"}},{"fen":"rn3r2/pbppq1p1/1p2pN2/6k1/3P2N1/3B4/PPP2PPP/R3K2R w KQ - 3 14","legal":{"f6":["g8","e8","h7","d7","h5","d5","e4"],"g4":["h6","e5","e3"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","f1"],"h1":["g1","f1"],"e1":["e2","d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"d4":["d5"],"h2":["h3","h4"],"g2":["g3"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["h2h4"],"san":{"h2h4":"h4+"},"reply":{"uci":"g5f4","san":"Kf4"}},{"fen":"rn3r2/pbppq1p1/1p2pN2/8/3P1kNP/3B4/PPP2PP1/R3K2R w KQ - 1 15","legal":{"f6":["g8","e8","h7","d7","h5","d5","e4"],"g4":["h6","e5","e3","h2"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","f1"],"h1":["h3","h2","g1","f1"],"e1":["e2","d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"h4":["h5"],"d4":["d5"],"g2":["g3"],"f2":["f3"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["g2g3"],"san":{"g2g3":"g3+"},"reply":{"uci":"f4f3","san":"Kf3"}},{"fen":"rn3r2/pbppq1p1/1p2pN2/8/3P2NP/3B1kP1/PPP2P2/R3K2R w KQ - 1 16","legal":{"f6":["g8","e8","h7","d7","h5","d5","e4"],"g4":["h6","e5","e3","h2"],"d3":["h7","g6","a6","f5","b5","e4","c4","e2","f1"],"h1":["h3","h2","g1","f1"],"e1":["d2","f1","d1","g1","c1"],"a1":["d1","c1","b1"],"h4":["h5"],"d4":["d5"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["d3e2"],"san":{"d3e2":"Be2+"},"reply":{"uci":"f3g2","san":"Kg2"}},{"fen":"rn3r2/pbppq1p1/1p2pN2/8/3P2NP/6P1/PPP1BPk1/R3K2R w KQ - 3 17","legal":{"f6":["g8","e8","h7","d7","h5","d5","e4"],"g4":["h6","e5","e3","h2"],"e2":["a6","b5","c4","f3","d3","f1","d1"],"h1":["h3","h2","g1","f1"],"e1":["d2","d1","c1"],"a1":["d1","c1","b1"],"h4":["h5"],"d4":["d5"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["h1h2"],"san":{"h1h2":"Rh2+"},"reply":{"uci":"g2g1","san":"Kg1"}},{"fen":"rn3r2/pbppq1p1/1p2pN2/8/3P2NP/6P1/PPP1BP1R/R3K1k1 w Q - 5 18","legal":{"f6":["g8","e8","h7","d7","h5","d5","e4"],"g4":["h6","e5","e3"],"h2":["h3","g2","h1"],"e2":["a6","b5","c4","f3","d3","f1","d1"],"e1":["d2","d1","c1"],"a1":["d1","c1","b1"],"h4":["h5"],"d4":["d5"],"f2":["f3","f4"],"c2":["c3","c4"],"b2":["b3","b4"],"a2":["a3","a4"]},"ans":["e1d2","e1c1"],"san":{"e1d2":"Kd2#","e1c1":"O-O-O#"}}]}];
   const pzb = $('#pzb');
-  let pi = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5) % PUZZLES.length;
-  let pos = {}, sel = null, busy = false, solved = false, pieceEls = {};
+  let pi = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5) % CLASSICS.length;
+  let step = 0, pos = {}, sel = null, busy = false, solved = false, pieceEls = {}, misses = 0;
   const sq2xy = sq => [F.indexOf(sq[0]), 8 - +sq[1]];
   const pzsq = {};
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++){
@@ -471,57 +475,86 @@
     s.innerHTML = (r === 7 ? `<span class="c f">${F[c]}</span>` : '') + (c === 0 ? `<span class="c r">${8 - r}</span>` : '');
     pzb.appendChild(s); pzsq[name] = s;
   }
-  function parse(fen){
-    const p = {}; fen.split('/').forEach((row, ri) => { let c = 0; for (const ch of row){ if (/\d/.test(ch)) c += +ch; else { p[F[c] + (8 - ri)] = ch; c++; } } }); return p;
-  }
-  function place(el, sq){ const [x, y] = sq2xy(sq); el.style.transform = `translate(calc(var(--s) * ${x}), calc(var(--s) * ${y}))`; }
-  function load(){
-    const P = PUZZLES[pi];
+  const parse = fen => { const p = {}; fen.split(' ')[0].split('/').forEach((row, ri) => { let c = 0; for (const ch of row){ if (/\d/.test(ch)) c += +ch; else { p[F[c] + (8 - ri)] = ch; c++; } } }); return p; };
+  const place = (el, sq) => { const [x, y] = sq2xy(sq); el.style.transform = `translate(calc(var(--s) * ${x}), calc(var(--s) * ${y}))`; };
+  const status = (t, cls = '') => { const s = $('#pzStatus'); s.textContent = t; s.className = 'pz-status ' + cls; };
+  const P = () => CLASSICS[pi], S = () => P().steps[step];
+
+  function render(fen){
     Object.values(pieceEls).forEach(e => e.remove()); pieceEls = {};
-    pos = parse(P.fen); sel = null; busy = false; solved = false;
-    $$('.pzb .s').forEach(s => s.classList.remove('mate', 'last'));
+    pos = parse(fen); sel = null;
     for (const [sq, ch] of Object.entries(pos)){
       const el = document.createElement('div'); el.className = 'pc ' + (ch === ch.toUpperCase() ? 'pw' : 'pb');
       el.textContent = G[ch.toUpperCase()] + VS; place(el, sq); pzb.appendChild(el); pieceEls[sq] = el;
     }
     marks();
-    $('#pzName').textContent = `Puzzle ${pi + 1} of ${PUZZLES.length} · ${P.name}`;
-    status('White to play.', '');
   }
-  function status(t, cls){ const s = $('#pzStatus'); s.textContent = t; s.className = 'pz-status ' + cls; }
+  function load(keepStatus){
+    step = 0; solved = false; busy = false; misses = 0;
+    $$('.pzb .s').forEach(s => s.classList.remove('mate', 'last', 'hint'));
+    render(S().fen);
+    $('#pzName').textContent = `${P().name} · ${P().who}`;
+    if (!keepStatus) status(P().goal + '.');
+    $('#pzCount').textContent = `Classic ${pi + 1} of ${CLASSICS.length}`;
+  }
   function marks(){
-    const P = PUZZLES[pi];
     Object.entries(pzsq).forEach(([sq, s]) => {
       s.classList.remove('sel', 'tgt', 'cap');
-      s.classList.toggle('mine', !solved && !busy && !!P.legal[sq]);
+      s.classList.toggle('mine', !solved && !busy && !!S().legal[sq]);
     });
-    if (sel){ pzsq[sel].classList.add('sel'); P.legal[sel].forEach(t => { pzsq[t].classList.add('tgt'); if (pos[t]) pzsq[t].classList.add('cap'); }); }
+    if (sel){ pzsq[sel].classList.add('sel'); S().legal[sel].forEach(t => { pzsq[t].classList.add('tgt'); if (pos[t]) pzsq[t].classList.add('cap'); }); }
   }
-  function move(from, to){
-    const P = PUZZLES[pi], uci = from + to, el = pieceEls[from], victim = pieceEls[to];
-    busy = true; sel = null; marks();
+  // move a piece on the board (handles captures and castling)
+  function animate(from, to){
+    const el = pieceEls[from], victim = pieceEls[to];
     if (victim) victim.classList.add('gone');
     place(el, to); pieceEls[to] = el; delete pieceEls[from];
-    const savedPos = { ...pos }; pos[to] = pos[from]; delete pos[from];
-    $$('.pzb .s.last').forEach(s => s.classList.remove('last')); pzsq[from].classList.add('last'); pzsq[to].classList.add('last');
-    const k = P.mates.indexOf(uci);
-    if (k >= 0){
+    const ch = pos[from]; pos[to] = ch; delete pos[from];
+    if (ch.toUpperCase() === 'K' && Math.abs(F.indexOf(to[0]) - F.indexOf(from[0])) === 2){
+      const r = from[1], long = to[0] === 'c', rf = (long ? 'a' : 'h') + r, rt = (long ? 'd' : 'f') + r;
+      if (pieceEls[rf]) animate(rf, rt);
+    }
+    $$('.pzb .s.last').forEach(s => s.classList.remove('last'));
+    pzsq[from].classList.add('last'); pzsq[to].classList.add('last');
+  }
+  function tryMove(from, to){
+    const st = S(), uci = from + to;
+    $$('.pzb .s.hint').forEach(s => s.classList.remove('hint'));
+    busy = true; sel = null; marks();
+    animate(from, to);
+    if (!st.ans.includes(uci)){
+      misses++;
+      status(misses >= 2 ? 'Not the move. Stuck? Try the hint.' : 'Not the move. Look for something more forcing.', 'no');
+      setTimeout(() => { busy = false; render(st.fen); $$('.pzb .s.last').forEach(s => s.classList.remove('last')); }, 900);
+      return;
+    }
+    const san = st.san[uci];
+    if (step === P().steps.length - 1){
       solved = true; busy = false;
       const ks = Object.keys(pos).find(s => pos[s] === 'k'); pzsq[ks].classList.add('mate');
-      status(`${P.san[k]} Checkmate. Nicely done.`, 'ok'); marks();
-    } else {
-      status('Not mate. Black has a way out. Try again.', 'no');
-      setTimeout(() => { load(); status('Not mate. Black has a way out. Try again.', 'no'); }, 1100);
+      status(`${san} Checkmate. ${P().done}`, 'ok'); marks(); return;
     }
+    status(`${san}! Good. Black replies…`, 'ok');
+    setTimeout(() => {
+      animate(st.reply.uci.slice(0, 2), st.reply.uci.slice(2, 4));
+      step++; misses = 0; busy = false; marks();
+      status(`…${st.reply.san}. Your move.`);
+    }, 750);
   }
   pzb.addEventListener('click', e => {
     const s = e.target.closest('.s'); if (!s || busy || solved) return;
-    const sq = s.dataset.sq, P = PUZZLES[pi];
-    if (sel && P.legal[sel].includes(sq)) return move(sel, sq);
-    sel = P.legal[sq] ? (sel === sq ? null : sq) : null; marks();
+    const sq = s.dataset.sq, st = S();
+    if (sel && st.legal[sel].includes(sq)) return tryMove(sel, sq);
+    sel = st.legal[sq] ? (sel === sq ? null : sq) : null; marks();
   });
-  $('#pzReset').addEventListener('click', () => { $$('.pzb .s').forEach(s => s.classList.remove('mate', 'last')); load(); });
-  $('#pzNext').addEventListener('click', () => { pi = (pi + 1) % PUZZLES.length; $$('.pzb .s').forEach(s => s.classList.remove('mate', 'last')); load(); });
+  $('#pzHint').addEventListener('click', () => {
+    if (solved || busy) return;
+    const a = S().ans[0], from = a.slice(0, 2);
+    if (pzsq[from].classList.contains('hint')){ sel = from; marks(); status(`Try ${S().san[a]}.`); }
+    else { pzsq[from].classList.add('hint'); status('This piece has the move. Press hint again for the full answer.'); }
+  });
+  $('#pzReset').addEventListener('click', () => load());
+  $('#pzNext').addEventListener('click', () => { pi = (pi + 1) % CLASSICS.length; load(); });
   load();
 
   /* ---------- contact: a chess clock; the visitor's side runs once they reach it ---------- */
