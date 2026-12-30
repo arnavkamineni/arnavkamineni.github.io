@@ -114,6 +114,9 @@
   /* ---------- building ---------- */
   .screen{ min-height:90vh; display:flex; flex-direction:column; justify-content:center; padding:5rem 0; }
   .proj{ display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; }
+  .proj + .proj{ margin-top:5rem; }
+  .shot{ display:block; }
+  .shot img{ display:block; width:100%; height:auto; border:1px solid var(--rule); border-radius:6px; }
   .proj h3{ font-weight:400; font-size:2rem; color:var(--text); margin:0 0 .4rem; }
   .proj p{ margin:0 0 .8rem; font-size:1.08rem; }
   .proj .more{ font-size:.95rem; color:var(--accent); text-decoration:none; }
@@ -281,6 +284,15 @@
 <section id="building" class="screen">
   <div class="wrap">
     <h2 class="script write">In analysis.</h2>
+    <div class="proj rv">
+      <div>
+        <h3>When does imagining the future help a robot?</h3>
+        <p>A small network pushes a puck to a goal, either acting directly or imagining the next 0.4 seconds first. When the puck hit an ice patch it had never trained on, imagining raised success from 44% to 77%; with a weaker motor, it dropped from 51% to 13%.</p>
+        <p>A toy study in simulation. <a href="https://arnavkamineni.github.io/act-or-imagine/">Try the demo</a> · <a href="https://github.com/arnavkamineni/act-or-imagine">Code</a></p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">World models</span><span class="tag">Simulation</span></div>
+      </div>
+      <a class="shot" href="https://arnavkamineni.github.io/act-or-imagine/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/act-or-imagine/preview.png"><img src="/act-or-imagine/demo.gif" width="880" height="375" loading="lazy" alt="Two runs side by side, acting directly and imagining first, on an ice patch and then with a weaker motor"></picture></a>
+    </div>
     <div class="proj rv">
       <div>
         <h3>Kinetic</h3>
